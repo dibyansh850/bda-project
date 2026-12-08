@@ -1,0 +1,9 @@
+{"ticker":"GME","timestamp_utc":1611756000,"price":347.51,"open":354.83,"high":380.00,"low":249.00,"close":347.51,"volume":93396700,"interval":"1d","source":"sample"}
+{"ticker":"GME","timestamp_utc":1611842400,"price":193.60,"open":265.00,"high":483.00,"low":112.25,"close":193.60,"volume":58815800,"interval":"1d","source":"sample"}
+{"ticker":"AMC","timestamp_utc":1611756000,"price":19.90,"open":20.34,"high":20.36,"low":11.01,"close":19.90,"volume":1222342500,"interval":"1d","source":"sample"}
+{"ticker":"AMC","timestamp_utc":1611842400,"price":8.63,"open":11.98,"high":16.50,"low":6.51,"close":8.63,"volume":591223900,"interval":"1d","source":"sample"}
+{"ticker":"BB","timestamp_utc":1611756000,"price":25.10,"open":28.77,"high":28.77,"low":17.57,"close":25.10,"volume":293099200,"interval":"1d","source":"sample"}
+{"ticker":"BB","timestamp_utc":1611842400,"price":14.65,"open":17.45,"high":20.17,"low":12.30,"close":14.65,"volume":224739200,"interval":"1d","source":"sample"}
+{"ticker":"TSLA","timestamp_utc":1611756000,"price":864.16,"open":870.35,"high":891.50,"low":858.66,"close":864.16,"volume":27334000,"interval":"1d","source":"sample"}
+{"ticker":"SPY","timestamp_utc":1611756000,"price":374.41,"open":380.22,"high":380.32,"low":373.03,"close":374.41,"volume":123351100,"interval":"1d","source":"sample"}
+{"ticker":"SPY","timestamp_utc":1611842400,"price":377.63,"open":376.36,"high":381.93,"low":375.89,"close":377.63,"volume":94198100,"interval":"1d","source":"sample"}

@@ -1,0 +1,357 @@
+{
+  "0": {
+    "cik_str": 320193,
+    "ticker": "AAPL",
+    "title": "Apple Inc."
+  },
+  "1": {
+    "cik_str": 789019,
+    "ticker": "MSFT",
+    "title": "Microsoft Corp"
+  },
+  "2": {
+    "cik_str": 1018724,
+    "ticker": "AMZN",
+    "title": "Amazon.com Inc"
+  },
+  "3": {
+    "cik_str": 1652044,
+    "ticker": "GOOGL",
+    "title": "Alphabet Inc."
+  },
+  "4": {
+    "cik_str": 1326801,
+    "ticker": "META",
+    "title": "Meta Platforms, Inc."
+  },
+  "5": {
+    "cik_str": 1045810,
+    "ticker": "NVDA",
+    "title": "NVIDIA CORP"
+  },
+  "6": {
+    "cik_str": 1318605,
+    "ticker": "TSLA",
+    "title": "Tesla, Inc."
+  },
+  "7": {
+    "cik_str": 2488,
+    "ticker": "AMD",
+    "title": "ADVANCED MICRO DEVICES INC"
+  },
+  "8": {
+    "cik_str": 1326380,
+    "ticker": "GME",
+    "title": "GameStop Corp."
+  },
+  "9": {
+    "cik_str": 1411579,
+    "ticker": "AMC",
+    "title": "AMC ENTERTAINMENT HOLDINGS, INC."
+  },
+  "10": {
+    "cik_str": 1070235,
+    "ticker": "BB",
+    "title": "BLACKBERRY Ltd"
+  },
+  "11": {
+    "cik_str": 924613,
+    "ticker": "NOK",
+    "title": "NOKIA CORP"
+  },
+  "12": {
+    "cik_str": 1321655,
+    "ticker": "PLTR",
+    "title": "Palantir Technologies Inc."
+  },
+  "13": {
+    "cik_str": 1818874,
+    "ticker": "SOFI",
+    "title": "SoFi Technologies, Inc."
+  },
+  "14": {
+    "cik_str": 1679788,
+    "ticker": "COIN",
+    "title": "Coinbase Global, Inc."
+  },
+  "15": {
+    "cik_str": 1065280,
+    "ticker": "NFLX",
+    "title": "NETFLIX INC"
+  },
+  "16": {
+    "cik_str": 50863,
+    "ticker": "INTC",
+    "title": "INTEL CORP"
+  },
+  "17": {
+    "cik_str": 1730168,
+    "ticker": "AVGO",
+    "title": "Broadcom Inc."
+  },
+  "18": {
+    "cik_str": 886982,
+    "ticker": "GS",
+    "title": "GOLDMAN SACHS GROUP INC"
+  },
+  "19": {
+    "cik_str": 19617,
+    "ticker": "JPM",
+    "title": "JPMORGAN CHASE & CO"
+  },
+  "20": {
+    "cik_str": 1403161,
+    "ticker": "V",
+    "title": "VISA INC."
+  },
+  "21": {
+    "cik_str": 1141391,
+    "ticker": "MA",
+    "title": "Mastercard Inc"
+  },
+  "22": {
+    "cik_str": 104169,
+    "ticker": "WMT",
+    "title": "Walmart Inc."
+  },
+  "23": {
+    "cik_str": 1744489,
+    "ticker": "DIS",
+    "title": "Walt Disney Co"
+  },
+  "24": {
+    "cik_str": 12927,
+    "ticker": "BA",
+    "title": "BOEING CO"
+  },
+  "25": {
+    "cik_str": 37996,
+    "ticker": "F",
+    "title": "FORD MOTOR CO"
+  },
+  "26": {
+    "cik_str": 1467858,
+    "ticker": "GM",
+    "title": "General Motors Co"
+  },
+  "27": {
+    "cik_str": 1752724,
+    "ticker": "RIVN",
+    "title": "Rivian Automotive, Inc."
+  },
+  "28": {
+    "cik_str": 1783879,
+    "ticker": "HOOD",
+    "title": "Robinhood Markets, Inc."
+  },
+  "29": {
+    "cik_str": 56701,
+    "ticker": "KOSS",
+    "title": "KOSS CORP"
+  },
+  "30": {
+    "cik_str": 886158,
+    "ticker": "BBBY",
+    "title": "Bed Bath & Beyond Inc."
+  },
+  "31": {
+    "cik_str": 884394,
+    "ticker": "SPY",
+    "title": "SPDR S&P 500 ETF TRUST"
+  },
+  "32": {
+    "cik_str": 1067839,
+    "ticker": "QQQ",
+    "title": "Invesco QQQ Trust, Series 1"
+  },
+  "33": {
+    "cik_str": 1776111,
+    "ticker": "DKNG",
+    "title": "DraftKings Inc."
+  },
+  "34": {
+    "cik_str": 1571996,
+    "ticker": "NIO",
+    "title": "NIO Inc."
+  },
+  "35": {
+    "cik_str": 1711269,
+    "ticker": "SNAP",
+    "title": "Snap Inc"
+  },
+  "36": {
+    "cik_str": 1559720,
+    "ticker": "ABNB",
+    "title": "Airbnb, Inc."
+  },
+  "37": {
+    "cik_str": 1543151,
+    "ticker": "UBER",
+    "title": "Uber Technologies, Inc"
+  },
+  "38": {
+    "cik_str": 1829126,
+    "ticker": "SPCE",
+    "title": "Virgin Galactic Holdings, Inc"
+  },
+  "39": {
+    "cik_str": 1357204,
+    "ticker": "CLOV",
+    "title": "CLOVER HEALTH INVESTMENTS, CORP."
+  },
+  "40": {
+    "cik_str": 21344,
+    "ticker": "KO",
+    "title": "COCA COLA CO"
+  },
+  "41": {
+    "cik_str": 77476,
+    "ticker": "PEP",
+    "title": "PEPSICO INC"
+  },
+  "42": {
+    "cik_str": 909832,
+    "ticker": "COST",
+    "title": "COSTCO WHOLESALE CORP /NEW"
+  },
+  "43": {
+    "cik_str": 1633917,
+    "ticker": "PYPL",
+    "title": "PayPal Holdings, Inc."
+  },
+  "44": {
+    "cik_str": 1108524,
+    "ticker": "CRM",
+    "title": "Salesforce, Inc."
+  },
+  "45": {
+    "cik_str": 1341439,
+    "ticker": "ORCL",
+    "title": "ORACLE CORP"
+  },
+  "46": {
+    "cik_str": 51143,
+    "ticker": "IBM",
+    "title": "INTERNATIONAL BUSINESS MACHINES CORP"
+  },
+  "47": {
+    "cik_str": 1046179,
+    "ticker": "TSM",
+    "title": "TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD"
+  },
+  "48": {
+    "cik_str": 723125,
+    "ticker": "MU",
+    "title": "MICRON TECHNOLOGY INC"
+  },
+  "49": {
+    "cik_str": 1375365,
+    "ticker": "SMCI",
+    "title": "Super Micro Computer, Inc."
+  },
+  "50": {
+    "cik_str": 2115436,
+    "ticker": "XOM",
+    "title": "ExxonMobil Holdings Corp"
+  },
+  "51": {
+    "cik_str": 93410,
+    "ticker": "CVX",
+    "title": "CHEVRON CORP"
+  },
+  "52": {
+    "cik_str": 59478,
+    "ticker": "LLY",
+    "title": "ELI LILLY & Co"
+  },
+  "53": {
+    "cik_str": 731766,
+    "ticker": "UNH",
+    "title": "UNITEDHEALTH GROUP INC"
+  },
+  "54": {
+    "cik_str": 354950,
+    "ticker": "HD",
+    "title": "HOME DEPOT, INC."
+  },
+  "55": {
+    "cik_str": 63908,
+    "ticker": "MCD",
+    "title": "MCDONALDS CORP"
+  },
+  "56": {
+    "cik_str": 320187,
+    "ticker": "NKE",
+    "title": "NIKE, Inc."
+  },
+  "57": {
+    "cik_str": 27419,
+    "ticker": "TGT",
+    "title": "TARGET CORP"
+  },
+  "58": {
+    "cik_str": 1050446,
+    "ticker": "MSTR",
+    "title": "Strategy Inc"
+  },
+  "59": {
+    "cik_str": 1327567,
+    "ticker": "PANW",
+    "title": "Palo Alto Networks Inc"
+  },
+  "60": {
+    "cik_str": 1535527,
+    "ticker": "CRWD",
+    "title": "CrowdStrike Holdings, Inc."
+  },
+  "61": {
+    "cik_str": 1640147,
+    "ticker": "SNOW",
+    "title": "Snowflake Inc."
+  },
+  "62": {
+    "cik_str": 1594805,
+    "ticker": "SHOP",
+    "title": "SHOPIFY INC."
+  },
+  "63": {
+    "cik_str": 936468,
+    "ticker": "LMT",
+    "title": "LOCKHEED MARTIN CORP"
+  },
+  "64": {
+    "cik_str": 101829,
+    "ticker": "RTX",
+    "title": "RTX Corp"
+  },
+  "65": {
+    "cik_str": 18230,
+    "ticker": "CAT",
+    "title": "CATERPILLAR INC"
+  },
+  "66": {
+    "cik_str": 315189,
+    "ticker": "DE",
+    "title": "DEERE & CO"
+  },
+  "67": {
+    "cik_str": 70858,
+    "ticker": "BAC",
+    "title": "BANK OF AMERICA CORP /DE/"
+  },
+  "68": {
+    "cik_str": 831001,
+    "ticker": "C",
+    "title": "CITIGROUP INC"
+  },
+  "69": {
+    "cik_str": 895421,
+    "ticker": "MS",
+    "title": "MORGAN STANLEY"
+  },
+  "70": {
+    "cik_str": 1067983,
+    "ticker": "BRK-B",
+    "title": "BERKSHIRE HATHAWAY INC"
+  }
+}

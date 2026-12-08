@@ -1,0 +1,350 @@
+services:
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: rav-kafka
+    ports:
+      - "29092:29092"
+    environment:
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: "-Xmx512M -Xms256M"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  kafka-init:
+    image: apache/kafka:3.9.0
+    container_name: rav-kafka-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic raw.reddit --partitions 5 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic raw.market --partitions 5 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic dlq --partitions 1 --replication-factor 1
+        echo "Kafka topics initialized:"
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: rav-kafka-ui
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local-kraft
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      DYNAMIC_CONFIG_ENABLED: "true"
+      JAVA_OPTS: "-Xmx384m"
+
+  minio:
+    image: pgsty/minio:latest
+    container_name: rav-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+
+  minio-init:
+    image: pgsty/mc:latest
+    container_name: rav-minio-init
+    depends_on:
+      - minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET: ${MINIO_BUCKET:-lake}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" >/dev/null 2>&1; do
+          echo "Waiting for MinIO..."
+          sleep 2
+        done
+        mc mb --ignore-existing "local/$$MINIO_BUCKET"
+        echo "MinIO bucket '$$MINIO_BUCKET' ready."
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: rav-postgres
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-retail_attention}
+      POSTGRES_USER: ${POSTGRES_USER:-attention}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-attention_dev}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-attention} -d ${POSTGRES_DB:-retail_attention}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: infra/dashboard/Dockerfile
+    container_name: rav-dashboard
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8501:8501"
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-retail_attention}
+      POSTGRES_USER: ${POSTGRES_USER:-attention}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-attention_dev}
+      KAFKA_UI_URL: http://localhost:8080
+      SPARK_UI_URL: http://localhost:8081
+      MINIO_CONSOLE_URL: http://localhost:9001
+    volumes:
+      - .:/app
+
+  spark-master:
+    build:
+      context: .
+      dockerfile: infra/spark/Dockerfile
+    container_name: rav-spark-master
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master", "--port", "7077", "--webui-port", "8080"]
+    ports:
+      - "7077:7077"
+      - "8081:8080"
+    environment:
+      SPARK_MASTER_HOST: spark-master
+      SPARK_DAEMON_MEMORY: 512m
+    volumes:
+      - .:/opt/spark/work-dir
+      - spark_ivy:/home/spark/.ivy2
+
+  spark-worker:
+    build:
+      context: .
+      dockerfile: infra/spark/Dockerfile
+    container_name: rav-spark-worker
+    depends_on:
+      - spark-master
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077", "--webui-port", "8081", "--cores", "2", "--memory", "2g"]
+    ports:
+      - "8082:8081"
+    environment:
+      SPARK_WORKER_CORES: 2
+      SPARK_WORKER_MEMORY: 2g
+      SPARK_DAEMON_MEMORY: 512m
+    volumes:
+      - .:/opt/spark/work-dir
+      - spark_ivy:/home/spark/.ivy2
+
+  spark-bronze:
+    build:
+      context: .
+      dockerfile: infra/spark/Dockerfile
+    container_name: rav-spark-bronze
+    profiles: ["streaming"]
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+      spark-worker:
+        condition: service_started
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET: ${MINIO_BUCKET:-lake}
+      SPARK_MASTER_URL: spark://spark-master:7077
+    command:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - spark://spark-master:7077
+      - --driver-memory
+      - 1g
+      - --executor-memory
+      - 1g
+      - --conf
+      - spark.jars.ivy=/home/spark/.ivy2
+      - --packages
+      - io.delta:delta-spark_2.12:3.2.0,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3,org.apache.hadoop:hadoop-aws:3.3.4,com.amazonaws:aws-java-sdk-bundle:1.12.262
+      - --properties-file
+      - /opt/spark/work-dir/configs/spark.conf
+      - /opt/spark/work-dir/streaming/bronze_writer.py
+    volumes:
+      - .:/opt/spark/work-dir
+      - spark_ivy:/home/spark/.ivy2
+
+  spark-silver:
+    build:
+      context: .
+      dockerfile: infra/spark/Dockerfile
+    container_name: rav-spark-silver
+    profiles: ["streaming"]
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+      spark-worker:
+        condition: service_started
+    environment:
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET: ${MINIO_BUCKET:-lake}
+      SPARK_MASTER_URL: spark://spark-master:7077
+    command:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - spark://spark-master:7077
+      - --driver-memory
+      - 1g
+      - --executor-memory
+      - 1g
+      - --conf
+      - spark.jars.ivy=/home/spark/.ivy2
+      - --packages
+      - io.delta:delta-spark_2.12:3.2.0,org.apache.hadoop:hadoop-aws:3.3.4,com.amazonaws:aws-java-sdk-bundle:1.12.262
+      - --properties-file
+      - /opt/spark/work-dir/configs/spark.conf
+      - /opt/spark/work-dir/streaming/silver_enrich.py
+    volumes:
+      - .:/opt/spark/work-dir
+      - spark_ivy:/home/spark/.ivy2
+
+  spark-gold:
+    build:
+      context: .
+      dockerfile: infra/spark/Dockerfile
+    container_name: rav-spark-gold
+    profiles: ["streaming"]
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      spark-worker:
+        condition: service_started
+    environment:
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET: ${MINIO_BUCKET:-lake}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-retail_attention}
+      POSTGRES_USER: ${POSTGRES_USER:-attention}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-attention_dev}
+      SPARK_MASTER_URL: spark://spark-master:7077
+    command:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - spark://spark-master:7077
+      - --driver-memory
+      - 1g
+      - --executor-memory
+      - 1g
+      - --conf
+      - spark.jars.ivy=/home/spark/.ivy2
+      - --packages
+      - io.delta:delta-spark_2.12:3.2.0,org.apache.hadoop:hadoop-aws:3.3.4,com.amazonaws:aws-java-sdk-bundle:1.12.262
+      - --properties-file
+      - /opt/spark/work-dir/configs/spark.conf
+      - /opt/spark/work-dir/streaming/gold_features.py
+    volumes:
+      - .:/opt/spark/work-dir
+      - spark_ivy:/home/spark/.ivy2
+
+  ingestion:
+    build:
+      context: .
+      dockerfile: infra/ingestion/Dockerfile
+    profiles: ["tools"]
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-retail_attention}
+      POSTGRES_USER: ${POSTGRES_USER:-attention}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-attention_dev}
+      AUTHOR_HASH_SALT: ${AUTHOR_HASH_SALT:-change-me-coursework-salt}
+      REDDIT_CLIENT_ID: ${REDDIT_CLIENT_ID:-}
+      REDDIT_CLIENT_SECRET: ${REDDIT_CLIENT_SECRET:-}
+      REDDIT_USER_AGENT: ${REDDIT_USER_AGENT:-retail-attention-volatility/0.1}
+      FINNHUB_API_KEY: ${FINNHUB_API_KEY:-}
+    volumes:
+      - .:/app
+
+  reddit-live:
+    build:
+      context: .
+      dockerfile: infra/ingestion/Dockerfile
+    container_name: rav-reddit-live
+    profiles: ["live"]
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      AUTHOR_HASH_SALT: ${AUTHOR_HASH_SALT:-change-me-coursework-salt}
+      REDDIT_CLIENT_ID: ${REDDIT_CLIENT_ID:-}
+      REDDIT_CLIENT_SECRET: ${REDDIT_CLIENT_SECRET:-}
+      REDDIT_USER_AGENT: ${REDDIT_USER_AGENT:-retail-attention-volatility/0.1}
+    command: ["python", "-m", "ingestion.reddit_producer"]
+    volumes:
+      - .:/app
+    restart: on-failure
+
+  market-live:
+    build:
+      context: .
+      dockerfile: infra/ingestion/Dockerfile
+    container_name: rav-market-live
+    profiles: ["live"]
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      FINNHUB_API_KEY: ${FINNHUB_API_KEY:-}
+    command: ["python", "-m", "ingestion.market_producer", "--mode", "auto"]
+    volumes:
+      - .:/app
+    restart: on-failure
+
+volumes:
+  kafka_data:
+  minio_data:
+  postgres_data:
+  spark_ivy:

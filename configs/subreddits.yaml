@@ -1,0 +1,16 @@
+# Target subreddits for retail investor attention tracking
+subreddits:
+  - wallstreetbets
+  - stocks
+  - investing
+  - StockMarket
+  - options
+
+# Stream settings for live PRAW ingestion
+stream:
+  include_submissions: true
+  include_comments: true
+  skip_existing: true
+  # Stay comfortably under Reddit's ~100 req/min limit
+  backoff_initial_seconds: 5
+  backoff_max_seconds: 120
